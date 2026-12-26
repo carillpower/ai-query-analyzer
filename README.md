@@ -4,9 +4,9 @@ B-Query turns natural-language questions into validated, read-only SQL and prese
 
 ## Demo
 
-Watch the [B-Query demo video](b-query-demo.mp4).
+[![B-Query demo preview](b-query-demo-preview.jpg)](b-query-demo.mp4)
 
-<video controls src="./b-query-demo.mp4" width="100%"></video>
+[▶ Watch the full B-Query demo video (MP4)](b-query-demo.mp4)
 
 ## Database support
 
