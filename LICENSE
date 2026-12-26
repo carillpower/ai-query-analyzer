@@ -1,0 +1,63 @@
+B-Query Source-Available License 1.0 (All Rights Reserved)
+
+Copyright (c) 2026 Shahril Kamaruzzaman
+All rights reserved.
+
+This repository and its contents (the "Software") are source-available. This is
+NOT an open-source license. No right or license is granted except as expressly
+stated below; all other rights are reserved by the copyright holder.
+
+1. PERMITTED USES
+
+   Without prior written permission, you may:
+   a) view the Software and its source code;
+   b) clone or download a copy for personal, non-commercial evaluation and
+      learning;
+   c) run the Software locally for personal, non-commercial evaluation and
+      learning; and
+   d) share a link to the original repository.
+
+2. RESTRICTIONS
+
+   Without prior written permission from the copyright holder, you may NOT:
+   a) use the Software, in whole or in part, for any commercial purpose;
+   b) use the Software in production for any organisation or for any paid service;
+   c) copy, modify, adapt, translate, mirror, or create any derivative work;
+   d) redistribute, publish, sublicense, sell, rent, lease, lend, or otherwise
+      make the Software available to any third party;
+   e) offer the Software, or any derivative work, as a product or service to
+      others; or
+   f) remove, obscure, or alter any copyright, attribution, or license notice.
+
+3. ATTRIBUTION
+
+   Any permitted use must preserve this notice and clearly credit the original
+   author: "B-Query — original work by Shahril Kamaruzzaman".
+
+4. THIRD-PARTY COMPONENTS
+
+   Third-party components used by or vendored with the Software remain under
+   their own licenses and are listed in THIRD-PARTY-NOTICES.md. This license
+   does not limit any rights granted to you by those third-party licenses.
+
+5. COMMERCIAL LICENSING
+
+   Commercial use, redistribution, or any use not expressly permitted above
+   requires a separate written license. Contact the copyright holder through
+   the project's repository to request permission.
+
+6. NO WARRANTY
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY,
+   WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF,
+   OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+7. TERMINATION
+
+   Any permitted right terminates automatically if you breach these terms.
+
+SPDX-License-Identifier: LicenseRef-B-Query-Source-Available-1.0

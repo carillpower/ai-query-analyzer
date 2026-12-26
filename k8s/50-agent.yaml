@@ -1,0 +1,154 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent
+  labels:
+    app.kubernetes.io/name: pagila-analytics
+    app.kubernetes.io/component: agent
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/component: agent
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent
+  labels:
+    app.kubernetes.io/name: pagila-analytics
+    app.kubernetes.io/component: agent
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: agent
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: pagila-analytics
+        app.kubernetes.io/component: agent
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: /metrics
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: agent
+          image: ghcr.io/example/pagila-agent:1.0.0
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: ENV
+              value: production
+            - name: COOKIE_SECURE
+              value: "true"
+            - name: PUBLIC_BASE_URL
+              value: https://analytics.example.com
+            - name: DB_USER
+              value: pagila_app
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: pagila-db
+                  key: PAGILA_APP_PASSWORD
+            - name: DB_HOST
+              value: db
+            - name: DB_NAME
+              value: pagila
+            - name: MCP_URL
+              value: http://mcp:8000/mcp/
+            - name: MCP_BEARER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: agent-secrets
+                  key: MCP_BEARER_TOKEN
+            - name: SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: agent-secrets
+                  key: SESSION_SECRET
+            - name: DEEPSEEK_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: agent-secrets
+                  key: DEEPSEEK_API_KEY
+            - name: SMTP_HOST
+              value: smtp.gmail.com
+            - name: SMTP_PORT
+              value: "587"
+            - name: SMTP_USER
+              value: ""
+            - name: SMTP_FROM
+              value: ""
+            - name: SMTP_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: agent-secrets
+                  key: SMTP_PASS
+            - name: BEDROCK_REGION
+              value: ap-southeast-1
+            - name: ACCESS_CONFIG_PATH
+              value: /etc/agent/access.yaml
+            - name: ACCESS_FAIL_MODE
+              value: closed
+            - name: USE_RAG
+              value: "N"
+          resources:
+            requests:
+              cpu: 200m
+              memory: 320Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: access
+              mountPath: /etc/agent
+              readOnly: true
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: access
+          configMap:
+            name: agent-access
+            items:
+              - key: access.yaml
+                path: access.yaml
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: agent
+  labels:
+    app.kubernetes.io/name: pagila-analytics
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::000000000000:role/pagila-agent-bedrock

@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: LicenseRef-B-Query-Source-Available-1.0
+# Copyright (c) 2026 Shahril Kamaruzzaman
+version: 1
+emails:
+  - analyst@example.com
+  - viewer@example.org
+  - reviewer@example.net
+domains: []
+overrides: []
+defaults:
+  daily_asks: 200
+  enabled: true

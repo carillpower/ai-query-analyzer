@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agent-access
+  labels:
+    app.kubernetes.io/name: pagila-analytics
+    app.kubernetes.io/component: agent
+data:
+  access.yaml: |
+    version: 1
+    emails:
+      - analyst@example.com
+      - viewer@example.org
+      - reviewer@example.net
+    domains: []
+    overrides: []
+    defaults:
+      daily_asks: 200
+      enabled: true

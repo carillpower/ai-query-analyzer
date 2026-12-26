@@ -1,0 +1,72 @@
+
+tables:
+  film:
+    purpose: One row per DVD title (the catalogue entry, not a physical copy).
+    values:
+      rating: [G, PG, PG-13, R, NC-17]
+    gotchas:
+      - rating is text, not numeric. Quote it.
+      - length is minutes. rental_duration is DAYS - different concept, easy to confuse.
+      - language_id -> language.name. There is no film.language column.
+      - replacement_cost and rental_rate are numeric money.
+
+  inventory:
+    purpose: One row per physical copy of a film, held at a store.
+    gotchas:
+      - film count != inventory count. 1000 films, ~4500 copies.
+      - store_id is where the copy lives.
+
+  rental:
+    purpose: One row per rental event of one physical copy.
+    gotchas:
+      - return_date IS NULL means the item is STILL OUT. Never treat NULL as returned.
+      - Late return = return_date > rental_date + film.rental_duration days.
+      - staff_id is the employee who processed it, not the customer.
+
+  payment:
+    purpose: One row per payment. This is the revenue table.
+    gotchas:
+      - rental has no amount column. Revenue comes from payment.amount only.
+      - One rental may have zero or multiple payments, so joining payment to rental and
+        counting rows gives payments, not rentals.
+
+  customer:
+    purpose: The renter. Not an employee.
+    gotchas:
+      - staff are employees; they are a different table and never appear as customers.
+
+  staff:
+    purpose: Employees. Two rows, one per store.
+    gotchas:
+      - A staff member belongs to exactly one store.
+
+  store:
+    purpose: The two physical stores.
+    gotchas:
+      - There are exactly 2 stores, ever.
+
+  film_actor:
+    purpose: Many-to-many bridge between film and actor.
+  film_category:
+    purpose: Many-to-many bridge between film and category.
+  language:
+    purpose: Film language lookup.
+  actor:
+    purpose: Cast members.
+  category:
+    purpose: Film genre.
+  address:
+    purpose: Shared by customer, staff and store. Always qualify address_id by its owner.
+  city:
+    purpose: Lookup for address.
+  country:
+    purpose: Lookup for city.
+
+glossary:
+  revenue: Sum of payment.amount. Never derived from rental or film.rental_rate.
+  rentals: Count of rows in rental (or count(*) after joining inventory), not count of films.
+  active customer: A customer who rented at least once in the requested window; state the window.
+  top films: Ranked by number of rentals (join through inventory), not by revenue, unless stated.
+  late return: return_date after rental_date plus film.rental_duration days.
+  still out: rental.return_date IS NULL.
+  gross vs net: Pagila has no cost data, so only gross revenue exists. Do not invent net.

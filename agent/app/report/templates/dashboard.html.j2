@@ -1,0 +1,156 @@
+{# SPDX-License-Identifier: LicenseRef-B-Query-Source-Available-1.0 #}
+{# Copyright (c) 2026 Shahril Kamaruzzaman #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ question[:80] }}</title>
+<style>
+  :root {
+    --bg: #0f1218; --panel: #161b24; --line: #242b38;
+    --fg: #e6e9ef; --muted: #8b95a7; --accent: #6ea8fe; --warn: #f0b429;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px; background: var(--bg); color: var(--fg);
+    font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 22px; line-height: 1.3; margin: 0 0 6px; font-weight: 600; }
+  .meta { color: var(--muted); font-size: 12.5px; }
+  .panel {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 20px; margin: 18px 0;
+  }
+  .answer { font-size: 16px; white-space: pre-wrap; }
+  .assumption {
+    border-left: 3px solid var(--warn); padding: 8px 0 8px 14px;
+    margin: 14px 0; color: #d9dfea; background: rgba(240,180,41,.07);
+  }
+  .assumption b { color: var(--warn); }
+  #chart { width: 100%; height: 420px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td {
+    text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 320px;
+  }
+  th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--panel); }
+  tbody tr:hover { background: rgba(110,168,254,.06); }
+  .scroll { max-height: 480px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+  pre {
+    background: #0b0e13; border: 1px solid var(--line); border-radius: 8px;
+    padding: 14px; overflow: auto; font-size: 12.5px; color: #b9c4d6;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .warn { color: var(--warn); font-size: 12.5px; margin-top: 8px; }
+  .foot { color: var(--muted); font-size: 11.5px; margin-top: 28px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>{{ question }}</h1>
+  <div class="meta">
+    {{ columns|length }} column(s) &middot; {{ row_count }} row(s)
+    &middot; {{ duration_ms }} ms &middot; model: {{ provider }}
+  </div>
+
+  <div class="panel">
+    <div class="answer">{{ answer }}</div>
+    {% if assumption %}
+    <div class="assumption"><b>Assumption:</b> {{ assumption }}</div>
+    {% endif %}
+  </div>
+
+  {% if chart %}
+  <div class="panel">
+    <h2>Chart</h2>
+    <div id="chart"></div>
+  </div>
+  {% endif %}
+
+  {% if columns %}
+  <div class="panel">
+    <h2>Result</h2>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>{% for c in columns %}<td>{{ row[c] if row[c] is not none else "—" }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if truncated %}
+    <div class="warn">Results were truncated. Narrow the question to see the rest.</div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if sql %}
+  <div class="panel">
+    <h2>SQL executed</h2>
+    <pre>{{ sql }}</pre>
+  </div>
+  {% endif %}
+
+  <div class="foot">
+    Generated {{ request_id }} &middot; read-only analytics &middot;
+    this file is self-contained and works offline.
+  </div>
+</div>
+
+<script type="application/json" id="payload">{{ data_json }}</script>
+<script>{{ plotly_js }}</script>
+<script>
+(function () {
+  "use strict";
+  var node = document.getElementById("payload");
+  if (!node) { return; }
+  var payload = JSON.parse(node.textContent || "{}");
+  var spec = payload.chart;
+  var rows = payload.rows || [];
+  var target = document.getElementById("chart");
+  if (!spec || !target || !window.Plotly || !rows.length) { return; }
+
+  var xs = rows.map(function (r) { return r[spec.x]; });
+  var ys = rows.map(function (r) {
+    var v = r[spec.y];
+    if (v === null || v === undefined) { return null; }
+    var n = Number(v);
+    return isNaN(n) ? v : n;
+  });
+
+  var trace;
+  if (spec.kind === "pie") {
+    trace = { type: "pie", labels: xs, values: ys, hole: 0.35 };
+  } else if (spec.kind === "scatter") {
+    trace = { type: "scatter", mode: "markers", x: xs, y: ys, marker: { size: 9 } };
+  } else if (spec.kind === "bar") {
+    trace = { type: "bar", x: xs, y: ys, marker: { color: "#6ea8fe" } };
+  } else {
+    trace = { type: "scatter", mode: "lines+markers", x: xs, y: ys, line: { width: 2.5 } };
+  }
+  var layout = {
+    paper_bgcolor: "rgba(0,0,0,0)",
+    plot_bgcolor: "rgba(0,0,0,0)",
+    font: { color: "#e6e9ef", size: 12 },
+    margin: { l: 60, r: 24, t: 24, b: 60 },
+    xaxis: { gridcolor: "#242b38", zerolinecolor: "#242b38" },
+    yaxis: { gridcolor: "#242b38", zerolinecolor: "#242b38" },
+    showlegend: spec.kind === "pie"
+  };
+  if (spec.title) { layout.title = { text: String(spec.title), font: { size: 14 } }; }
+
+  window.Plotly.newPlot(target, [trace], layout, {
+    displayModeBar: false, responsive: true
+  });
+})();
+</script>
+</body>
+</html>
